@@ -8,6 +8,7 @@ http.createServer((req,res)=>{
  if(u.pathname==='/avatar.webp'){res.writeHead(200,{'Content-Type':'image/webp'});return res.end(fs.readFileSync(path.join(__dirname,'avatar.webp')));}
  if(u.pathname==='/room.jpg'){res.writeHead(200,{'Content-Type':'image/jpeg'});return res.end(fs.readFileSync(path.join(__dirname,'room.jpg')));}
  if(u.pathname==='/bg.png'){res.writeHead(200,{'Content-Type':'image/png'});return res.end(fs.readFileSync(path.join(__dirname,'bg.png')));}
+ if(u.pathname==='/avatar.mp4'){res.writeHead(200,{'Content-Type':'video/mp4'});return res.end(fs.readFileSync(path.join(__dirname,'avatar.mp4')));}
  if(u.pathname==='/admin'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'admin.html')));}
  if(u.pathname==='/admin-panel'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'admin-panel.html')));}
  if(u.pathname==='/stage'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'stage.html')));}
