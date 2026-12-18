@@ -30,8 +30,8 @@ async function load(){
  detailTitle.textContent='マイク・バッテリー・音量（'+d.devices.length+'台）';
  detail.innerHTML=d.devices.map((x,i)=>(x.type||'端末')+(i+1)+': '+x.id+'<br>マイク: '+(x.mic?'使用中':'停止')+'　バッテリー: '+(x.battery??'不明')+'%<br>音量: '+(x.level||0)+'%<meter min="0" max="100" value="'+(x.level||0)+'"></meter>').join('<hr>')||'端末なし';
  const a=await(await fetch('/api/state')).json();
- state.textContent='話者: '+a.speaker+' / 具現化: '+(a.materializeOn?'オン':'オフ');
- const q=await(await fetch('/api/qa-pending')).json();
+ state.innerHTML='<div style="font-size:34px;font-weight:800">'+a.speaker+'モード</div>具現化: '+(a.materializeOn?'オン':'オフ');
+ const q=await(await fetch('/api/qa-pending')).json();const st=await(await fetch('/api/stage-latest')).json();if(!q.length&&st.text)pending.textContent=st.text;else 
  pending.textContent=q.length?q[q.length-1].q:'なし';
 }
 load();setInterval(load,2000);
