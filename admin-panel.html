@@ -5,10 +5,22 @@
 .big{font-size:42px;font-weight:800}button{background:#2563eb;color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:18px}
 .orb{width:150px;height:150px;border-radius:50%;margin:20px auto;background:radial-gradient(circle,#e0f2fe,#38bdf8 35%,#1d4ed8 65%,transparent 72%);filter:blur(1px);animation:pulse 2.4s infinite}
 @keyframes pulse{50%{transform:scale(1.08);opacity:.75}}.particles{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(147,197,253,.9) 1px,transparent 1.5px);background-size:90px 90px;opacity:.35;animation:drift 18s linear infinite}@keyframes drift{to{background-position:180px -180px}}</style>
-<body><div class="particles"></div><div class="wrap"><h1>AI ハヤト</h1><div class="orb"></div>
+<body><div class="particles"></div><div class="wrap"><h1>AI ハヤト</h1><div class="orb" id="orb"></div><div id="avatar" style="text-align:center;font-size:64px;display:none">🧑‍💼</div>
 <div class="grid">
-<div class="card">オンライン中のタブレット<div class="big" id="count">-</div><div id="devices"></div></div>
-<div class="card">ハヤトの状態<div class="big" id="hayato">確認中</div><button onclick="fetch('/api/wake',{method:'POST'});alert('ハヤト起動を送った')">ハヤト起動</button></div>
-<div class="card">マイク・バッテリー<div id="detail">読み込み中…</div></div>
+<div class="card">オンライン中のタブレット<div class="big" id="count">-</div><div id="devices"><div class="card">現在の状態<div id="state">確認中</div></div>
+<div class="card">直近の質問<div id="pending">なし</div></div>
+<div class="card">操作<br><button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'質問者',materializeOn:false})})">質問者モード</button>
+<button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'発表者',materializeOn:false})})">発表者モード</button></div>
 </div></div>
-<script>async function load(){const r=await fetch('/api/devices');const d=await r.json();count.textContent=d.devices.length+'台';hayato.textContent=d.hayato?'オンライン':'オフライン';detail.innerHTML=d.devices.map(x=>x.id+'<br>マイク: '+(x.mic?'聞き取り中':'停止')+'<br>バッテリー: '+(x.battery??'不明')+'%').join('<hr>')||'端末なし';}load();setInterval(load,2000);</script>
+<div class="card">ハヤトの状態<div class="big" id="hayato">確認中</div><button onclick="fetch('/api/wake',{method:'POST'});alert('ハヤト起動を送った')">ハヤト起動</button></div>
+<div class="card">マイク・バッテリー<div id="detail">読み込み中…<div class="card">現在の状態<div id="state">確認中</div></div>
+<div class="card">直近の質問<div id="pending">なし</div></div>
+<div class="card">操作<br><button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'質問者',materializeOn:false})})">質問者モード</button>
+<button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'発表者',materializeOn:false})})">発表者モード</button></div>
+</div></div>
+<div class="card">現在の状態<div id="state">確認中</div></div>
+<div class="card">直近の質問<div id="pending">なし</div></div>
+<div class="card">操作<br><button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'質問者',materializeOn:false})})">質問者モード</button>
+<button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'発表者',materializeOn:false})})">発表者モード</button></div>
+</div></div>
+<script>async function load(){const r=await fetch('/api/devices');const d=await r.json();count.textContent=d.devices.length+'台';hayato.textContent=d.hayato?'オンライン':'オフライン';avatar.style.display=d.hayato?'block':'none';orb.style.opacity=d.hayato?1:.25;detail.innerHTML=d.devices.map(x=>x.id+'<br>マイク: '+(x.mic?'聞き取り中':'停止')+'<br>バッテリー: '+(x.battery??'不明')+'%<br>音量 <meter min="0" max="100" value="'+(x.level||0)+'"></meter>').join('<hr>')||'端末なし';}async function extra(){const a=await(await fetch('/api/state')).json();state.textContent='話者: '+a.speaker+' / 具現化: '+(a.materializeOn?'オン':'オフ');const q=await(await fetch('/api/qa-pending')).json();pending.textContent=q.length?q[q.length-1].q:'なし';}load();extra();setInterval(()=>{load();extra();},2000);</script>
