@@ -16,7 +16,7 @@ http.createServer((req,res)=>{
   let d={};try{d=JSON.parse(b||'{}')}catch(e){}
   if(u.pathname==='/api/qa'){const id=Math.random().toString(36).slice(2,10);if(queue.some(x=>x.q===d.q&&Date.now()-x.at<8000))return send(res,{id:queue.find(x=>x.q===d.q).id});queue.push({id,q:d.q,memo:d.memo,speaker:d.speaker,at:Date.now(),answer:''});return send(res,{id});}
   if(u.pathname.startsWith('/api/qa-status/')){const q=queue.find(x=>x.id===u.pathname.split('/').pop());return send(res,{answer:q?q.answer:''});}
-  hayatoAt=Date.now();if(u.pathname==='/api/qa-pending')return send(res,queue.filter(x=>!x.answer));
+  if(u.pathname==='/api/qa-pending'){hayatoAt=Date.now();return send(res,queue.filter(x=>!x.answer));}
   if(u.pathname==='/api/devices')return send(res,{devices:Object.values(devices).filter(x=>Date.now()-x.at<15000),hayato:Date.now()-hayatoAt<15000,wake:wakeAt});
   if(u.pathname==='/api/heartbeat'){devices[d.id]={id:d.id,mic:!!d.mic,battery:d.battery,level:d.level||0,type:d.type,at:Date.now()};return send(res,{});}
   if(u.pathname==='/api/wake'){wakeAt=Date.now();return send(res,{ok:true});}
