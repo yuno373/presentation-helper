@@ -26,7 +26,7 @@ function setMode(speaker){fetch('/api/state-set',{method:'POST',headers:{'Conten
 async function load(){
  const d=await(await fetch('/api/devices')).json();
  count.textContent=d.devices.length+'台';
- hayato.textContent=d.hayato?'オンライン':'オフライン';avatarVideo.style.display=d.hayato?'block':'none';avatarImg.style.display='none';
+ hayato.textContent=d.hayato?'オンライン':'オフライン';avatarVideo.style.display='none';avatarImg.style.display=d.hayato?'block':'none';
  detailTitle.textContent='マイク・バッテリー・音量（'+d.devices.length+'台）';
  detail.innerHTML=d.devices.map((x,i)=>'タブレット'+(i+1)+': '+x.id+'<br>マイク: '+(x.mic?'使用中':'停止')+'　バッテリー: '+(x.battery??'不明')+'%<br>音量:<meter min="0" max="100" value="'+(x.level||0)+'"></meter>').join('<hr>')||'端末なし';
  const a=await(await fetch('/api/state')).json();
