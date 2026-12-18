@@ -1,1 +1,14 @@
-<!doctype html><meta charset="utf-8"><title>管理画面</title><body style="background:#111;color:#fff;font-family:sans-serif;padding:20px"><h1>管理画面</h1><div id="info">読み込み中…</div><button onclick="fetch('/api/wake',{method:'POST'});alert('ハヤト起動を送った')">ハヤト起動</button><script>async function load(){const r=await fetch('/api/devices');const d=await r.json();info.innerHTML='オンライン中のタブレット: '+d.devices.length+'台<br>'+d.devices.map(x=>x.id+' マイク:'+(x.mic?'聞き取り中':'停止')+' バッテリー:'+(x.battery??'不明')+'%').join('<br>')+'<br>ハヤト: '+(d.hayato?'オンライン':'オフライン');}load();setInterval(load,2000);</script>
+<!doctype html><meta charset="utf-8"><title>AIハヤト 管理画面</title>
+<style>body{margin:0;background:#020617;color:#dbeafe;font-family:sans-serif;min-height:100vh;background-image:radial-gradient(circle at 30% 40%,rgba(59,130,246,.35),transparent 35%),radial-gradient(circle at 80% 20%,rgba(14,165,233,.25),transparent 30%)}
+.wrap{max-width:1100px;margin:auto;padding:28px}h1{letter-spacing:.2em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:rgba(15,23,42,.82);border:1px solid rgba(96,165,250,.5);border-radius:16px;padding:18px;box-shadow:0 0 30px rgba(59,130,246,.25)}
+.big{font-size:42px;font-weight:800}button{background:#2563eb;color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:18px}
+.orb{width:150px;height:150px;border-radius:50%;margin:20px auto;background:radial-gradient(circle,#e0f2fe,#38bdf8 35%,#1d4ed8 65%,transparent 72%);filter:blur(1px);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}.particles{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(147,197,253,.9) 1px,transparent 1.5px);background-size:90px 90px;opacity:.35;animation:drift 18s linear infinite}@keyframes drift{to{background-position:180px -180px}}</style>
+<body><div class="particles"></div><div class="wrap"><h1>AI ハヤト</h1><div class="orb"></div>
+<div class="grid">
+<div class="card">オンライン中のタブレット<div class="big" id="count">-</div><div id="devices"></div></div>
+<div class="card">ハヤトの状態<div class="big" id="hayato">確認中</div><button onclick="fetch('/api/wake',{method:'POST'});alert('ハヤト起動を送った')">ハヤト起動</button></div>
+<div class="card">マイク・バッテリー<div id="detail">読み込み中…</div></div>
+</div></div>
+<script>async function load(){const r=await fetch('/api/devices');const d=await r.json();count.textContent=d.devices.length+'台';hayato.textContent=d.hayato?'オンライン':'オフライン';detail.innerHTML=d.devices.map(x=>x.id+'<br>マイク: '+(x.mic?'聞き取り中':'停止')+'<br>バッテリー: '+(x.battery??'不明')+'%').join('<hr>')||'端末なし';}load();setInterval(load,2000);</script>
