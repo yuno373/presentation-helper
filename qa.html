@@ -50,8 +50,8 @@ function start(){
   for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript; if(e.results[i].isFinal)final+=t; else interim+=t;}
   heardEl.textContent=final||interim;
   const t=(final||'').trim(); if(t)fetch('/api/stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})}).catch(()=>{});
-  if(t&&(speaker==='質問者'||isQuestion(t)))ask(t);
-  else if(interim.trim().length>=4&&Date.now()-window._lastInterim>1200){window._lastInterim=Date.now();fetch('/api/stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:interim.trim()})}).catch(()=>{});if(speaker==='質問者'||isQuestion(interim))ask(interim.trim());}
+  if(t&&speaker==='質問者')ask(t);
+  else if(interim.trim().length>=4&&Date.now()-window._lastInterim>1200){window._lastInterim=Date.now();fetch('/api/stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:interim.trim()})}).catch(()=>{});if(speaker==='質問者')ask(interim.trim());}
  };
  rec.onerror=e=>{statusEl.textContent='聞き取りエラー（'+e.error+'）。自動で再開するよ';};
  rec.onend=()=>{if(running){setTimeout(()=>{try{rec.start()}catch(e){}},200);}};
