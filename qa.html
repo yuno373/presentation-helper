@@ -148,7 +148,7 @@ function speakAnswer(text){
  u.lang='ja-JP'; u.rate=1.15;
  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ja'));
  if(v)u.voice=v;
- void((u);
+ 
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
@@ -204,7 +204,9 @@ function start(){
  if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
 }
 $('start').onclick=start;
-function toggleSpeaker(){speaker=speaker==='発表者'?'質問者':'発表者';
+function syncState(){fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker,materializeOn})}).catch(()=>{});}
+setInterval(async()=>{try{const r=await fetch('/api/state');const d=await r.json();if(d.speaker&&d.speaker!==speaker){speaker=d.speaker;$('speaker').textContent='今話してる人: '+speaker;}if(typeof d.materializeOn==='boolean')materializeOn=d.materializeOn;}catch(e){}},1000);
+function toggleSpeaker(){speaker=speaker==='発表者'?'質問者':'発表者';syncState();
  $('speaker').textContent='今話してる人: '+speaker;
  if(ipadOnly)speakAnswer(speaker==='質問者'?'質問者モード':'発表者モード');}
 $('speaker').onclick=toggleSpeaker;
