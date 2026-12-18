@@ -312,6 +312,7 @@ async function poll(){
  setTimeout(poll,400);
 }
 poll();
-setInterval(async()=>{let b=null;try{const bat=await navigator.getBattery();b=Math.round(bat.level*100);}catch(e){}fetch("/api/heartbeat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:localStorage.did||(localStorage.did=Math.random().toString(36).slice(2,8)),mic:running,battery:b,level:window.__level||0})}).catch(()=>{});},5000);
+navigator.mediaDevices&&navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{const ac=new AudioContext(),an=ac.createAnalyser();ac.createMediaStreamSource(st).connect(an);const buf=new Uint8Array(an.fftSize);setInterval(()=>{an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));window.__level=Math.min(100,Math.round(m/128*100));},100);}).catch(()=>{});
+setInterval(async()=>{let b=null;try{const bat=await navigator.getBattery();b=Math.round(bat.level*100);}catch(e){}fetch("/api/heartbeat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:localStorage.did||(localStorage.did=Math.random().toString(36).slice(2,8)),mic:running,battery:b,level:window.__level||0,type:/iPad|Tablet/i.test(navigator.userAgent)?'タブレット':'PC'})}).catch(()=>{});},5000);
 </script>
 </body></html>

@@ -28,7 +28,7 @@ async function load(){
  count.textContent=d.devices.length+'台';
  hayato.textContent=d.hayato?'オンライン':'オフライン';wakeBtn.style.display=d.hayato?'none':'block';avatarVideo.style.display='none';avatarImg.style.display=d.hayato?'block':'none';
  detailTitle.textContent='マイク・バッテリー・音量（'+d.devices.length+'台）';
- detail.innerHTML=d.devices.map((x,i)=>'タブレット'+(i+1)+': '+x.id+'<br>マイク: '+(x.mic?'使用中':'停止')+'　バッテリー: '+(x.battery??'不明')+'%<br>音量:<meter min="0" max="100" value="'+(x.level||0)+'"></meter>').join('<hr>')||'端末なし';
+ detail.innerHTML=d.devices.map((x,i)=>(x.type||'端末')+(i+1)+': '+x.id+'<br>マイク: '+(x.mic?'使用中':'停止')+'　バッテリー: '+(x.battery??'不明')+'%<br>音量: '+(x.level||0)+'%<meter min="0" max="100" value="'+(x.level||0)+'"></meter>').join('<hr>')||'端末なし';
  const a=await(await fetch('/api/state')).json();
  state.textContent='話者: '+a.speaker+' / 具現化: '+(a.materializeOn?'オン':'オフ');
  const q=await(await fetch('/api/qa-pending')).json();
