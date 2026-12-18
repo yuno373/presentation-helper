@@ -24,7 +24,7 @@
 <div id="answer">質問が来たら、ここに答えが出るよ</div>
 <div class="small" style="margin-top:16px">原稿・発表メモ</div><textarea id="memo" placeholder="原稿・発表メモ（ここに貼ると、その内容に沿って答える）"></textarea>
 <script>const BAD=["ちんこ","まんこ","うんこ","しね","死ね","殺す","バカ","アホ"];function sanitize(t){let x=String(t||"");for(const w of BAD)x=x.split(w).join("");return x;}
-let rec,running=false,lastSent='',busy=false,pending='',speaker='発表者';
+let rec,running=false,lastSent='',busy=false,pending='',speaker='発表者',materializeOn=false;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const statusEl=document.getElementById('status'),heardEl=document.getElementById('heard'),ansEl=document.getElementById('answer');
 async function ask(q){
@@ -49,7 +49,7 @@ function start(){
   let interim='',final='';
   for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript; if(e.results[i].isFinal)final+=t; else interim+=t;}
   heardEl.textContent=final||interim;
-  const t=(final||'').trim(); if(t)fetch('/api/stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})}).catch(()=>{});
+  const t=(final||'').trim(); if(t&&(speaker==='質問者'||materializeOn))fetch('/api/stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})}).catch(()=>{});
   if(t&&speaker==='質問者')ask(t);
   else if(interim.trim().length>=4&&Date.now()-window._lastInterim>1200){window._lastInterim=Date.now();fetch('/api/stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:interim.trim()})}).catch(()=>{});if(speaker==='質問者')ask(interim.trim());}
  };
@@ -76,11 +76,11 @@ document.getElementById('openMonitor').onclick=async()=>{
  statusEl.textContent='別ウィンドウを開いたよ。モニター側へ移して全画面にしてね。';
 };
 if(location.hash==='#stage'){document.getElementById('stageView').style.display='block';}
-document.getElementById('modeStage').onclick=()=>{document.getElementById('stageView').style.display='block';};
+document.getElementById('modeStage').onclick=()=>{window.open('/stage','stage');document.getElementById('stageView').style.display='block';};
 document.getElementById('modePrivate').onclick=()=>{document.getElementById('stageView').style.display='none';};
 document.getElementById('stageView').onclick=()=>{document.getElementById('stageView').style.display='none';};
 document.getElementById('speaker').onclick=()=>{speaker=speaker==='発表者'?'質問者':'発表者';document.getElementById('speaker').textContent='今話してる人: '+speaker;};
-document.getElementById('materialize').onclick=()=>{
+document.getElementById('materialize').onclick=()=>{materializeOn=!materializeOn;document.getElementById('materialize').textContent=materializeOn?'具現化オン':'具現化';if(!materializeOn)return;
  const t=heardEl.textContent.trim();
  if(!t){statusEl.textContent='具現化する発言がまだないよ';return;}
  fetch('/api/stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,materialize:true})}).catch(()=>{});
