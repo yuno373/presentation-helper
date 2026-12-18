@@ -14,7 +14,7 @@ http.createServer((req,res)=>{
   if(u.pathname.startsWith('/api/qa-status/')){const q=queue.find(x=>x.id===u.pathname.split('/').pop());return send(res,{answer:q?q.answer:''});}
   hayatoAt=Date.now();if(u.pathname==='/api/qa-pending')return send(res,queue.filter(x=>!x.answer));
   if(u.pathname==='/api/devices')return send(res,{devices:Object.values(devices).filter(x=>Date.now()-x.at<15000),hayato:Date.now()-hayatoAt<15000,wake:wakeAt});
-  if(u.pathname==='/api/heartbeat'){devices[d.id]={id:d.id,mic:!!d.mic,battery:d.battery,at:Date.now()};return send(res,{});}
+  if(u.pathname==='/api/heartbeat'){devices[d.id]={id:d.id,mic:!!d.mic,battery:d.battery,level:d.level||0,at:Date.now()};return send(res,{});}
   if(u.pathname==='/api/wake'){wakeAt=Date.now();return send(res,{ok:true});}
   if(u.pathname.startsWith('/api/qa-answer/')){const q=queue.find(x=>x.id===u.pathname.split('/').pop());if(q)q.answer=d.answer;return send(res,{ok:true});}
   if(u.pathname==='/api/stage'){stage.text=d.text||'';stage.at=Date.now();return send(res,{});}
