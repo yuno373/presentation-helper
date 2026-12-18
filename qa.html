@@ -185,6 +185,7 @@ function start(){
  if(!SR){statusEl.textContent='このブラウザは音声認識に対応してない。Chromeで開いてね';return;}
  if(running)return; running=true; startTimer(); $('dot').className='on';
  rec=new SR(); rec.lang='ja-JP'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=3;
+ rec.onaudiostart=()=>{window.__level=60};rec.onspeechstart=()=>{window.__level=80};rec.onspeechend=()=>{window.__level=0};
  rec.onresult=e=>{
   let interim='',final='';
   for(let i=e.resultIndex;i<e.results.length;i++){
