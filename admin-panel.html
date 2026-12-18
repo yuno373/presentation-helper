@@ -1,50 +1,23 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI ハヤト 管理画面</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#e0f2fe;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#01030a;overflow:hidden}
+body{margin:0;min-height:100vh;background:#01030a;color:#e0f2fe;font-family:sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%}
-.panel{position:fixed;background:rgba(2,6,23,.55);border:1px solid rgba(96,165,250,.25);border-radius:18px;padding:18px;backdrop-filter:blur(6px)}
-#left{left:3vw;top:14vh;width:24vw;min-width:220px}
-#right{right:3vw;top:14vh;width:26vw;min-width:240px}
-#bottomLeft{left:3vw;bottom:8vh;width:24vw;min-width:220px}
-#bottomMid{left:30vw;bottom:4vh;width:20vw;min-width:200px}
-#statePanel{right:3vw;bottom:18vh;width:26vw;min-width:240px}
-.label{color:#93c5fd;font-size:13px;letter-spacing:.08em}.big{font-size:44px;font-weight:800;margin:8px 0}
-button{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;margin:5px 0;display:block;cursor:pointer}
-meter{width:100%;height:14px}hr{border-color:rgba(96,165,250,.25)}
-#avatar{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:min(190px,24vw);display:none;filter:drop-shadow(0 0 24px rgba(56,189,248,.75));animation:bob 2.2s ease-in-out infinite}
+#avatar{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:min(220px,32vw);display:none;filter:drop-shadow(0 0 24px rgba(56,189,248,.75));animation:bob 2.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translate(-50%,-54%)}}
-@media(max-width:800px){.panel{position:static;width:auto;margin:12px}body{overflow:auto}#avatar{position:relative;left:auto;top:auto;transform:none;margin:20px auto}}
-</style>
-<body><canvas id="c"></canvas>
-<img id="avatar" src="/avatar.webp" alt="ハヤト">
-<div class="panel" id="left"><div class="label">オンライン中のタブレット</div><div class="big" id="count">-</div><div class="label">ハヤトの状態</div><div class="big" id="hayato">確認中</div><button onclick="wake()">ハヤト起動</button></div>
-<div class="panel" id="right"><div class="label" id="detailTitle">マイク・バッテリー・音量</div><div id="detail">読み込み中…</div></div>
-<div class="panel" id="statePanel"><div class="label">現在の状態</div><div id="state">確認中</div></div>
-<div class="panel" id="bottomLeft"><div class="label">直近の質問</div><div id="pending">なし</div></div>
-<div class="panel" id="bottomMid"><div class="label">操作</div><button onclick="setMode('質問者')">質問者モード</button><button onclick="setMode('発表者')">発表者モード</button></div>
+button{position:fixed;z-index:2;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer}</style>
+<body><canvas id="c"></canvas><button style="left:3vw;top:58vh" onclick="wake()">ハヤト起動</button><button style="left:30vw;bottom:14vh" onclick="setMode('質問者')">質問者モード</button><button style="left:30vw;bottom:6vh" onclick="setMode('発表者')">発表者モード</button><img id="avatar" src="/avatar.webp" alt="ハヤト">
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W,H,ps=[];
-function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;ps=Array.from({length:420},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.4,s:Math.random()*.55+.12,a:Math.random()*Math.PI*2}))}
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;ps=Array.from({length:900},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.4,s:Math.random()*.6+.12,a:Math.random()*7}))}
 addEventListener('resize',resize);resize();
 (function draw(){ctx.clearRect(0,0,W,H);
- const g=ctx.createRadialGradient(W/2,H*.42,0,W/2,H*.42,W*.55);g.addColorStop(0,'rgba(56,189,248,.28)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.strokeStyle='rgba(96,165,250,.22)';for(let i=0;i<18;i++){ctx.beginPath();ctx.ellipse(W/2,H*.46,W*.48,H*(.08+i*.018),0,0,Math.PI*2);ctx.stroke()}
- for(const p of ps){p.y-=p.s;p.x+=Math.sin(p.a+=.01)*.35;if(p.y<-4){p.y=H+4;p.x=Math.random()*W}ctx.fillStyle='rgba(186,230,253,.9)';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+ const g=ctx.createRadialGradient(W/2,H*.42,0,W/2,H*.42,W*.58);g.addColorStop(0,'rgba(56,189,248,.30)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(96,165,250,.24)';for(let i=0;i<20;i++){ctx.beginPath();ctx.ellipse(W/2,H*.46,W*.52,H*(.06+i*.016),0,0,7);ctx.stroke()}
+ for(const p of ps){p.y-=p.s;p.x+=Math.sin(p.a+=.01)*.4;if(p.y<-4){p.y=H+4;p.x=Math.random()*W}ctx.fillStyle='rgba(186,230,253,.92)';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
  requestAnimationFrame(draw)})();
 function wake(){fetch('/api/wake',{method:'POST'});alert('ハヤト起動を送った')}
 function setMode(speaker){fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker,materializeOn:false})})}
-async function load(){
- const d=await(await fetch('/api/devices')).json();
- count.textContent=d.devices.length+'台';
- hayato.textContent=d.hayato?'オンライン':'オフライン';
- avatar.style.display=d.hayato?'block':'none';
- detailTitle.textContent='マイク・バッテリー・音量（'+d.devices.length+'台）';
- detail.innerHTML=d.devices.map((x,i)=>'タブレット'+(i+1)+': '+x.id+'<br>マイク: '+(x.mic?'使用中':'停止')+'　バッテリー: '+(x.battery??'不明')+'%<br>音量:<meter min="0" max="100" value="'+(x.level||0)+'"></meter>').join('<hr>')||'端末なし';
- const a=await(await fetch('/api/state')).json();
- state.textContent='話者: '+a.speaker+' / 具現化: '+(a.materializeOn?'オン':'オフ');
- const q=await(await fetch('/api/qa-pending')).json();
- pending.textContent=q.length?q[q.length-1].q:'なし';
-}
+async function load(){try{const d=await(await fetch('/api/devices')).json();avatar.style.display=d.hayato?'block':'none';}catch(e){}}
 load();setInterval(load,2000);
 </script>
