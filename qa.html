@@ -312,5 +312,6 @@ async function poll(){
  setTimeout(poll,400);
 }
 poll();
+setInterval(async()=>{let b=null;try{const bat=await navigator.getBattery();b=Math.round(bat.level*100);}catch(e){}fetch("/api/heartbeat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:localStorage.did||(localStorage.did=Math.random().toString(36).slice(2,8)),mic:running,battery:b})}).catch(()=>{});},5000);
 </script>
-</body></html>
+<a href="/admin" style="display:block;text-align:center;color:#888;padding:16px">管理</a></body></html>
