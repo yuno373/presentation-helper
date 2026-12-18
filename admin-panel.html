@@ -1,26 +1,61 @@
-<!doctype html><meta charset="utf-8"><title>AIハヤト 管理画面</title>
-<style>body{margin:0;background:#020617;color:#dbeafe;font-family:sans-serif;min-height:100vh;background-image:radial-gradient(circle at 30% 40%,rgba(59,130,246,.35),transparent 35%),radial-gradient(circle at 80% 20%,rgba(14,165,233,.25),transparent 30%)}
-.wrap{max-width:1100px;margin:auto;padding:28px}h1{letter-spacing:.2em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.card{background:rgba(15,23,42,.82);border:1px solid rgba(96,165,250,.5);border-radius:16px;padding:18px;box-shadow:0 0 30px rgba(59,130,246,.25)}
-.big{font-size:42px;font-weight:800}button{background:#2563eb;color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:18px}
-.orb{width:150px;height:150px;border-radius:50%;margin:20px auto;background:radial-gradient(circle,#e0f2fe,#38bdf8 35%,#1d4ed8 65%,transparent 72%);filter:blur(1px);animation:pulse 2.4s infinite}
-@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}.particles{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(147,197,253,.9) 1px,transparent 1.5px);background-size:90px 90px;opacity:.35;animation:drift 18s linear infinite}@keyframes drift{to{background-position:180px -180px}}@keyframes bob{50%{transform:translateY(-10px)}}</style>
-<body><div class="particles"></div><div class="wrap"><h1>AI ハヤト</h1><div class="orb" id="orb"></div><div id="avatar" style="text-align:center;font-size:64px;display:none"><img src="https://presentation-helper.onrender.com/avatar.webp" style="width:140px;height:140px;object-fit:contain;animation:bob 2s ease-in-out infinite" onerror="this.outerHTML='ハヤト'"></div>
-<div class="grid">
-<div class="card">オンライン中のタブレット<div class="big" id="count">-</div><div id="devices"><div class="card">現在の状態<div id="state">確認中</div></div>
-<div class="card">直近の質問<div id="pending">なし</div></div>
-<div class="card">操作<br><button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'質問者',materializeOn:false})})">質問者モード</button>
-<button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'発表者',materializeOn:false})})">発表者モード</button></div>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI ハヤト — 管理画面</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#e0f2fe;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#01030a;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(56,189,248,.28),transparent 42%),radial-gradient(ellipse at 15% 80%,rgba(37,99,235,.22),transparent 45%),radial-gradient(ellipse at 85% 15%,rgba(14,165,233,.18),transparent 40%),linear-gradient(#020617,#000)}
+.grid{position:fixed;inset:-20%;background:linear-gradient(rgba(96,165,250,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,.14) 1px,transparent 1px);background-size:72px 72px;transform:perspective(700px) rotateX(58deg);transform-origin:50% 100%;opacity:.5}
+.particles{position:fixed;inset:0;background-image:radial-gradient(circle,rgba(186,230,253,.95) 1px,transparent 1.6px),radial-gradient(circle,rgba(59,130,246,.8) 1.4px,transparent 2px);background-size:110px 110px,170px 170px;animation:drift 22s linear infinite;opacity:.4}
+@keyframes drift{to{background-position:220px -220px,-340px -340px}}
+.wrap{position:relative;max-width:1180px;margin:auto;padding:34px 22px 50px}
+.top{display:flex;justify-content:space-between;align-items:center;letter-spacing:.28em;font-size:12px;color:#93c5fd}
+h1{text-align:center;font-size:clamp(34px,6vw,64px);letter-spacing:.22em;margin:18px 0 4px;text-shadow:0 0 28px rgba(56,189,248,.8)}
+.sub{text-align:center;color:#93c5fd;letter-spacing:.35em;font-size:12px}
+.core{position:relative;width:min(420px,80vw);aspect-ratio:1;margin:26px auto}
+.ring{position:absolute;inset:0;border:1px solid rgba(125,211,252,.55);border-radius:50%;animation:spin 26s linear infinite}
+.ring:before,.ring:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 18px #38bdf8}
+.ring:before{top:6%;left:50%}.ring:after{bottom:8%;left:18%}
+.ring2{inset:12%;animation-direction:reverse;animation-duration:18s;border-style:dashed}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#bae6fd 18%,#38bdf8 45%,#1d4ed8 72%,transparent 76%);filter:blur(.4px);animation:pulse 2.6s ease-in-out infinite;box-shadow:0 0 70px rgba(56,189,248,.75)}
+@keyframes pulse{50%{transform:scale(1.07);opacity:.82}}
+#avatar{position:absolute;inset:18% 24%;display:none;align-items:center;justify-content:center}
+#avatar img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 0 22px rgba(56,189,248,.8));animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.gridCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:linear-gradient(145deg,rgba(15,23,42,.88),rgba(2,6,23,.78));border:1px solid rgba(96,165,250,.45);border-radius:18px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px rgba(186,230,253,.18);backdrop-filter:blur(10px)}
+.label{color:#93c5fd;letter-spacing:.22em;font-size:12px}.big{font-size:42px;font-weight:800;margin:8px 0}
+button{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border:1px solid rgba(186,230,253,.6);border-radius:12px;padding:13px 18px;font-size:16px;font-weight:700;box-shadow:0 0 24px rgba(14,165,233,.35);cursor:pointer;margin:4px}
+meter{width:100%;height:18px}hr{border-color:rgba(96,165,250,.25)}
+</style>
+<body><div class="bg"></div><div class="grid"></div><div class="particles"></div>
+<div class="wrap">
+<div class="top"><span>BEPPAN COMMAND</span><span id="clock"></span></div>
+<h1>AI ハヤト</h1><div class="sub">PRESENTATION CONTROL ROOM</div>
+<div class="core"><div class="ring"></div><div class="ring ring2"></div><div class="orb" id="orb"></div><div id="avatar"></div></div>
+<div class="gridCards">
+<div class="card"><div class="label">オンライン中のタブレット</div><div class="big" id="count">-</div><div id="devices"></div></div>
+<div class="card"><div class="label">ハヤトの状態</div><div class="big" id="hayato">確認中</div><button onclick="wake()">ハヤト起動</button></div>
+<div class="card"><div class="label">マイク・バッテリー・音量</div><div id="detail">読み込み中…</div></div>
+<div class="card"><div class="label">現在の状態</div><div id="state">確認中</div></div>
+<div class="card"><div class="label">直近の質問</div><div id="pending">なし</div></div>
+<div class="card"><div class="label">操作</div><br><button onclick="setMode('質問者')">質問者モード</button><button onclick="setMode('発表者')">発表者モード</button></div>
 </div></div>
-<div class="card">ハヤトの状態<div class="big" id="hayato">確認中</div><button onclick="fetch('/api/wake',{method:'POST'});alert('ハヤト起動を送った')">ハヤト起動</button></div>
-<div class="card">マイク・バッテリー<div id="detail">読み込み中…<div class="card">現在の状態<div id="state">確認中</div></div>
-<div class="card">直近の質問<div id="pending">なし</div></div>
-<div class="card">操作<br><button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'質問者',materializeOn:false})})">質問者モード</button>
-<button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'発表者',materializeOn:false})})">発表者モード</button></div>
-</div></div>
-<div class="card">現在の状態<div id="state">確認中</div></div>
-<div class="card">直近の質問<div id="pending">なし</div></div>
-<div class="card">操作<br><button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'質問者',materializeOn:false})})">質問者モード</button>
-<button onclick="fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker:'発表者',materializeOn:false})})">発表者モード</button></div>
-</div></div>
-<script>async function load(){const r=await fetch('/api/devices');const d=await r.json();count.textContent=d.devices.length+'台';hayato.textContent=d.hayato?'オンライン':'オフライン';avatar.style.display=d.hayato?'block':'none';orb.style.opacity=d.hayato?1:.25;detail.innerHTML=d.devices.map(x=>x.id+'<br>マイク: '+(x.mic?'聞き取り中':'停止')+'<br>バッテリー: '+(x.battery??'不明')+'%<br>音量 <meter min="0" max="100" value="'+(x.level||0)+'"></meter>').join('<hr>')||'端末なし';}async function extra(){const a=await(await fetch('/api/state')).json();state.textContent='話者: '+a.speaker+' / 具現化: '+(a.materializeOn?'オン':'オフ');const q=await(await fetch('/api/qa-pending')).json();pending.textContent=q.length?q[q.length-1].q:'なし';}load();extra();setInterval(()=>{load();extra();},2000);</script>
+<script>
+function wake(){fetch('/api/wake',{method:'POST'});alert('ハヤト起動を送った')}
+function setMode(speaker){fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker,materializeOn:false})})}
+async function load(){
+ clock.textContent=new Date().toLocaleTimeString('ja-JP');
+ const d=await(await fetch('/api/devices')).json();
+ count.textContent=d.devices.length+'台';
+ hayato.textContent=d.hayato?'オンライン':'オフライン';
+ avatar.style.display=d.hayato?'flex':'none';
+ if(d.hayato&&!avatar.innerHTML)avatar.innerHTML='<img src="/avatar.webp" onerror="this.remove()">';
+ orb.style.opacity=d.hayato?1:.25;
+ detail.innerHTML=d.devices.map(x=>x.id+'<br>マイク: '+(x.mic?'聞き取り中':'停止')+'<br>バッテリー: '+(x.battery??'不明')+'%<br>音量 <meter min="0" max="100" value="'+(x.level||0)+'"></meter>').join('<hr>')||'端末なし';
+ const a=await(await fetch('/api/state')).json();
+ state.textContent='話者: '+a.speaker+' / 具現化: '+(a.materializeOn?'オン':'オフ');
+ const q=await(await fetch('/api/qa-pending')).json();
+ pending.textContent=q.length?q[q.length-1].q:'なし';
+}
+load();setInterval(load,2000);
+</script>
