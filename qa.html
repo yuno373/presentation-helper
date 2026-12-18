@@ -76,7 +76,7 @@ document.getElementById('openMonitor').onclick=async()=>{
  statusEl.textContent='別ウィンドウを開いたよ。モニター側へ移して全画面にしてね。';
 };
 if(location.hash==='#stage'){document.getElementById('stageView').style.display='block';}
-document.getElementById('modeStage').onclick=()=>{window.open('/stage','stage');document.getElementById('stageView').style.display='block';};
+document.getElementById('modeStage').onclick=()=>{const v=document.getElementById('stageView');v.style.display='block';if(v.requestFullscreen)v.requestFullscreen();};
 document.getElementById('modePrivate').onclick=()=>{document.getElementById('stageView').style.display='none';};
 document.getElementById('stageView').onclick=()=>{document.getElementById('stageView').style.display='none';};
 document.getElementById('speaker').onclick=()=>{speaker=speaker==='発表者'?'質問者':'発表者';document.getElementById('speaker').textContent='今話してる人: '+speaker;};
