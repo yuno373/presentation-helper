@@ -17,7 +17,7 @@
 #slideimg{box-shadow:0 20px 60px rgba(0,0,0,.6);align-self:flex-start}
 #live{position:fixed;bottom:2vh;left:8vw;right:8vw;color:#556;font-size:2vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head>
-<body><h1>発表質問サポート</h1><div><button id="modePrivate">自分画面</button> <button id="modeStage" style="background:#111">発表画面（キーノート）</button> <button id="openMonitor" style="background:#0a7">モニター用に別ウィンドウで開く</button></div><p class="small">タブレットは自分画面（ボタン・回答）、モニターには別ウィンドウの発表画面だけを映してね。</p>
+<body><h1>発表質問サポート</h1><div><button id="modePrivate">自分画面</button> <button id="modeStage" style="background:#111">発表画面（キーノート）</button> <button id="fullscreen" style="background:#222">全画面</button> <button id="openMonitor" style="background:#0a7">モニター用に別ウィンドウで開く</button></div><p class="small">タブレットは自分画面（ボタン・回答）、モニターには別ウィンドウの発表画面だけを映してね。</p>
 <button id="start">音声聞き取りを開始</button> <button id="materialize" style="background:#ff7a1a">具現化</button> <button id="speaker" style="background:#333;padding:14px 20px;font-size:18px">今話してる人: 発表者</button>
 <div id="status">まだ開始してないよ</div>
 <div class="small">聞き取った言葉</div><div id="heard"></div>
@@ -59,6 +59,7 @@ function start(){
  if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
 }
 document.getElementById('start').onclick=start;
+document.getElementById('fullscreen').onclick=()=>{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
 document.getElementById('openMonitor').onclick=async()=>{
  try{
   if(window.getScreenDetails){
