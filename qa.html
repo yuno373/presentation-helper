@@ -195,7 +195,7 @@ function start(){
   if(t&&(speaker==='質問者'||materializeOn))postStage(t);
   if(t&&speaker==='質問者')ask(t);
   else if(interim.trim().length>=4&&Date.now()-lastInterim>1200){
-   lastInterim=Date.now(); postStage(interim.trim());
+   lastInterim=Date.now(); if(speaker==='質問者'||materializeOn)postStage(interim.trim());
    if(speaker==='質問者')ask(interim.trim());}
  };
  rec.onerror=e=>{statusEl.textContent='聞き取りエラー（'+e.error+'）。自動で再開するよ';};
