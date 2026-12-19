@@ -18,9 +18,10 @@ body{margin:0;background:#000;color:#fff;font-family:sans-serif;height:100dvh;di
 <div id="meter"><div id="bar"></div></div>
 <div id="sub">このタブレットは教室の声を拾うだけです。<br>触らないでね。</div>
 <button id="start">聞き取りを開始</button>
+<video id="thanks" src="/thanks.mp4" muted playsinline loop style="display:none;max-width:100vw;max-height:100dvh"></video>
 <script>
-const $=id=>document.getElementById(id);
-let running=false,speaker='発表者',materializeOn=false,lastSent='',lastInterim=0,level=0;
+const $=id=>document.getElementById(id);window.__loadedAt=Date.now();
+let running=false,micOffSeen=0,speaker='発表者',materializeOn=false,lastSent='',lastInterim=0,level=0;
 function cleanSpeech(t){
  if(!t)return '';
  let x=t.replace(/[、,。．.\s]+/g,' ').trim();
@@ -96,6 +97,11 @@ setInterval(async()=>{try{
  if(d.speaker&&d.speaker!==speaker){speaker=d.speaker;lastSent='';
   if(rec&&running){try{rec.stop();}catch(e){}}}
  if(typeof d.materializeOn==='boolean')materializeOn=d.materializeOn;
+ if(d.micOffAt&&d.micOffAt>micOffSeen){micOffSeen=d.micOffAt;
+  if(micOffSeen>window.__loadedAt){running=false;
+   if(rec){try{rec.stop();}catch(e){}}
+   document.querySelectorAll('body>*:not(#thanks)').forEach(el=>el.style.display='none');
+   const v=$('thanks');v.style.display='block';v.muted=true;v.play().catch(()=>{});}}
 }catch(e){}},1000);
 setInterval(async()=>{let b=null;
  try{const bat=await navigator.getBattery();b=Math.round(bat.level*100);}catch(e){}
