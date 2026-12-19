@@ -250,6 +250,10 @@ function start(){
 }
 $('start').onclick=start;
 function syncState(){fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker,materializeOn})}).catch(()=>{});}
+let lastAnsAt=0;
+setInterval(async()=>{try{const d=await (await fetch('/api/qa-latest')).json();
+ if(d.answer&&d.at!==lastAnsAt){lastAnsAt=d.at;ansEl.textContent=d.answer;lastAnswer=d.answer;heardEl.textContent=d.q||'';}
+}catch(e){}},500);
 setInterval(async()=>{try{const r=await fetch('/api/state');const d=await r.json();if(d.speaker&&d.speaker!==speaker){speaker=d.speaker;$('speaker').textContent='今話してる人: '+speaker;heardEl.textContent='';lastSent='';pending='';if(rec&&running){try{rec.stop();}catch(e){}}}if(typeof d.materializeOn==='boolean')materializeOn=d.materializeOn;}catch(e){}},1000);
 function toggleSpeaker(){speaker=speaker==='管理者'?'質問者':'管理者';syncState();
  heardEl.textContent='';lastSent='';pending='';

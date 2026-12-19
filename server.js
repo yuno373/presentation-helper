@@ -31,6 +31,7 @@ http.createServer((req,res)=>{
   if(u.pathname.startsWith('/api/id-auth-img/')){if(u.searchParams.get('key')!=='1031'){res.writeHead(403);return res.end();}const a=idAuth[u.pathname.split('/').pop()];if(!a){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':'image/jpeg'});return res.end(Buffer.from(a.img,'base64'));}
   if(u.pathname.startsWith('/api/id-auth-decide/')){if(u.searchParams.get('key')!=='1031')return send(res,{});const a=idAuth[u.pathname.split('/').pop()];if(a){a.status=u.searchParams.get('ok')==='1'?'ok':'ng';a.img='';if(a.status==='ok')a.token=Math.random().toString(36).slice(2,12);}return send(res,{ok:true});}
   if(u.pathname==='/api/id-auth-verify'){const t=u.searchParams.get('token');return send(res,{ok:!!t&&Object.values(idAuth).some(a=>a.status==='ok'&&a.token===t&&Date.now()-a.at<3600000)});}
+  if(u.pathname==='/api/qa-latest'){const a=[...queue].reverse().find(x=>x.answer);return send(res,a?{q:a.q,answer:a.answer,at:a.at}:{});}
   if(u.pathname==='/api/state')return send(res,Object.assign({},shared,{micOffAt}));
   if(u.pathname==='/api/state-set'){shared={speaker:d.speaker,materializeOn:!!d.materializeOn,at:Date.now()};return send(res,{});}
   if(u.pathname==='/api/stage-latest')return send(res,stage);
