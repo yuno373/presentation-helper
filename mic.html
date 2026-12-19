@@ -25,7 +25,7 @@ body{margin:0;background:#000;color:#fff;font-family:sans-serif;height:100dvh;di
 <div id="camMsg" style="color:#aaa;font-size:16px">手帳をカメラに見せてね。しっかり映ったら自動で撮るよ</div>
 <button id="camClose" style="background:none;border:0;color:#888;font-size:15px">やめる</button>
 </div>
-<video id="thanks" src="/thanks.mp4" muted playsinline loop preload="auto" style="display:none;position:fixed;inset:0;width:100vw;height:100dvh;object-fit:contain;background:#000;z-index:9999"></video>
+<div id="thanksFallback" style="display:none;position:fixed;inset:0;background:#000;z-index:9998;flex-direction:column;align-items:center;justify-content:center;gap:20px"><img src="/avatar.webp" style="width:min(50vw,300px)"><div style="font-size:32px;font-weight:800;color:#fff;text-align:center">協力ありがとうございました</div><div style="font-size:20px;color:#ccc">もう閉じて大丈夫です</div></div><video id="thanks" src="/thanks.mp4" muted playsinline loop preload="auto" style="display:none;position:fixed;inset:0;width:100vw;height:100dvh;object-fit:contain;background:#000;z-index:9999"></video>
 <script>
 const $=id=>document.getElementById(id);window.__loadedAt=Date.now();try{localStorage.micOnly='1';}catch(e){}
 let running=false,micOffSeen=null,speaker='管理者',materializeOn=false,lastSent='',lastInterim=0,level=0;
@@ -108,8 +108,8 @@ setInterval(async()=>{try{
  else if(d.micOffAt&&d.micOffAt>micOffSeen){micOffSeen=d.micOffAt;
   {running=false;
    if(rec){try{rec.stop();}catch(e){}}
-   document.querySelectorAll('body>*:not(#thanks)').forEach(el=>el.style.display='none');
-   const v=$('thanks');v.style.display='block';v.muted=true;v.currentTime=0;const tryPlay=()=>v.play().catch(()=>setTimeout(tryPlay,500));tryPlay();}}
+   document.querySelectorAll('body>*:not(#thanks):not(#thanksFallback)').forEach(el=>el.style.display='none');
+   const v=$('thanks');document.getElementById('thanksFallback').style.display='flex';v.style.display='block';v.muted=true;v.currentTime=0;const tryPlay=()=>v.play().catch(()=>setTimeout(tryPlay,500));tryPlay();}}
 }catch(e){}},1000);
 setInterval(async()=>{let b=null;
  try{const bat=await navigator.getBattery();b=Math.round(bat.level*100);}catch(e){}
