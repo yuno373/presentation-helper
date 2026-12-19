@@ -17,7 +17,7 @@
 #slideimg{box-shadow:0 20px 60px rgba(0,0,0,.6);align-self:flex-start}
 #live{position:fixed;bottom:2vh;left:8vw;right:8vw;color:#556;font-size:2vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style><script>
-try{if(localStorage.micOnly==='1'&&!sessionStorage.unlocked){document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">マイク担当ページに戻ります…</div></body>';setTimeout(()=>location.replace('/mic'),800);}}catch(e){}
+try{if(new URLSearchParams(location.search).get('unlock')==='VIVANT'){localStorage.removeItem('micOnly');sessionStorage.unlocked='1';}if(localStorage.micOnly==='1'&&!sessionStorage.unlocked){document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">マイク担当ページに戻ります…</div></body>';setTimeout(()=>location.replace('/mic'),800);}}catch(e){}
 </script></head><body><div id="wrap">
 <div id="kicker">PRESENTATION</div><div id="title">発表をはじめよう</div>
 <div style="display:flex;gap:4vw;align-items:flex-start"><div style="flex:1"><div id="bullets"></div></div><div id="side" style="width:34vw"></div></div><img id="slideimg" style="width:auto;height:auto;max-width:100%;max-height:52vh;object-fit:contain;border-radius:16px;margin-top:2vh;display:none;background:#fff"><div id="chart"></div><div id="boxes"></div>

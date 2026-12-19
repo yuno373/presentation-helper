@@ -1,5 +1,5 @@
 <script>
-try{if(localStorage.micOnly==='1'&&!sessionStorage.unlocked){document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">マイク担当ページに戻ります…</div></body>';setTimeout(()=>location.replace('/mic'),800);}}catch(e){}
+try{if(new URLSearchParams(location.search).get('unlock')==='VIVANT'){localStorage.removeItem('micOnly');sessionStorage.unlocked='1';}if(localStorage.micOnly==='1'&&!sessionStorage.unlocked){document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">マイク担当ページに戻ります…</div></body>';setTimeout(()=>location.replace('/mic'),800);}}catch(e){}
 </script><!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>管理</title>
 <style>
