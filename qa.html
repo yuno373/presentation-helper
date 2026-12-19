@@ -81,7 +81,14 @@ html,body{margin:0;padding:0;background:#000;color:#fff;height:100%;height:100dv
 #live{position:fixed;bottom:2vh;left:8vw;right:8vw;color:#556;font-size:2vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stageClose{position:fixed;top:14px;right:16px;z-index:10;background:transparent;border:0;color:#444;font-size:26px;padding:8px;cursor:pointer}
 </style><script>
-try{if(new URLSearchParams(location.search).get('unlock')==='VIVANT'){localStorage.removeItem('micOnly');sessionStorage.unlocked='1';}if(localStorage.micOnly==='1'&&!sessionStorage.unlocked){let buf='';document.addEventListener('keydown',e=>{buf=(buf+e.key).slice(-6);if(buf.toUpperCase()==='VIVANT'){sessionStorage.unlocked='1';location.reload();}});document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">マイク担当ページに戻ります…</div></body>';setTimeout(()=>location.replace('/mic'),800);}}catch(e){}
+document.documentElement.style.visibility='hidden';(async()=>{try{
+ const q=new URLSearchParams(location.search),t=q.get('auth')||sessionStorage.authToken;
+ let ok=false;
+ if(t){const r=await (await fetch('/api/id-auth-verify?token='+encodeURIComponent(t))).json();ok=!!r.ok;}
+ if(ok){document.documentElement.style.visibility='';sessionStorage.authToken=t;if(q.get('auth'))history.replaceState(null,'','/qa');return;}
+ document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">生徒手帳認証が必要です。マイクページに戻ります…</div></body>';
+ setTimeout(()=>location.replace('/mic'),800);
+}catch(e){location.replace('/mic');}})();
 </script></head>
 <body>
 
@@ -243,7 +250,7 @@ function start(){
 }
 $('start').onclick=start;
 function syncState(){fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker,materializeOn})}).catch(()=>{});}
-setInterval(async()=>{try{const r=await fetch('/api/state');const d=await r.json();if(d.speaker&&d.speaker!==speaker){speaker=d.speaker;$('speaker').textContent='今話してる人: '+speaker;heardEl.textContent='';lastSent='';pending='';if(rec&&running){try{rec.stop();}catch(e){}}}if(typeof d.materializeOn==='boolean')materializeOn=d.materializeOn;}catch(e){}},1000);
+setIntervaldocument.documentElement.style.visibility='hidden';(async()=>{try{const r=await fetch('/api/state');const d=await r.json();if(d.speaker&&d.speaker!==speaker){speaker=d.speaker;$('speaker').textContent='今話してる人: '+speaker;heardEl.textContent='';lastSent='';pending='';if(rec&&running){try{rec.stop();}catch(e){}}}if(typeof d.materializeOn==='boolean')materializeOn=d.materializeOn;}catch(e){}},1000);
 function toggleSpeaker(){speaker=speaker==='発表者'?'質問者':'発表者';syncState();
  heardEl.textContent='';lastSent='';pending='';
  if(rec&&running){try{rec.stop();}catch(e){}}
