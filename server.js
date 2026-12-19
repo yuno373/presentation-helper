@@ -3,17 +3,17 @@ let queue=[],devices={},hayatoAt=0,wakeAt=0,micOffAt=0,idAuth={},shared={speaker
 const send=(res,o)=>{res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(o));};
 http.createServer((req,res)=>{
  const u=new URL(req.url,'http://x');
- if(u.pathname==='/'||u.pathname==='/qa'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'qa.html')));}
+ if(u.pathname==='/'||u.pathname==='/qa'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(fs.readFileSync(path.join(__dirname,'qa.html')));}
  if(u.pathname==='/manifest.json'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(fs.readFileSync(path.join(__dirname,'manifest.json')));}
  if(u.pathname==='/avatar.webp'){res.writeHead(200,{'Content-Type':'image/webp'});return res.end(fs.readFileSync(path.join(__dirname,'avatar.webp')));}
  if(u.pathname==='/room.jpg'){res.writeHead(200,{'Content-Type':'image/jpeg'});return res.end(fs.readFileSync(path.join(__dirname,'room.jpg')));}
  if(u.pathname==='/bg.png'){res.writeHead(200,{'Content-Type':'image/png'});return res.end(fs.readFileSync(path.join(__dirname,'bg.png')));}
  if(u.pathname==='/avatar.mp4'){res.writeHead(200,{'Content-Type':'video/mp4'});return res.end(fs.readFileSync(path.join(__dirname,'avatar.mp4')));}
- if(u.pathname==='/admin'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'admin.html')));}
- if(u.pathname==='/admin-panel'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'admin-panel.html')));}
+ if(u.pathname==='/admin'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(fs.readFileSync(path.join(__dirname,'admin.html')));}
+ if(u.pathname==='/admin-panel'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(fs.readFileSync(path.join(__dirname,'admin-panel.html')));}
  if(u.pathname==='/thanks.mp4'){res.writeHead(200,{'Content-Type':'video/mp4'});return res.end(fs.readFileSync(path.join(__dirname,'thanks.mp4')));}
- if(u.pathname==='/mic'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'mic.html')));}
- if(u.pathname==='/stage'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'stage.html')));}
+ if(u.pathname==='/mic'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(fs.readFileSync(path.join(__dirname,'mic.html')));}
+ if(u.pathname==='/stage'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(fs.readFileSync(path.join(__dirname,'stage.html')));}
  let b='';req.on('data',c=>b+=c);req.on('end',()=>{
   let d={};try{d=JSON.parse(b||'{}')}catch(e){}
   if(u.pathname==='/api/qa'){const id=Math.random().toString(36).slice(2,10);if(queue.some(x=>x.q===d.q&&Date.now()-x.at<8000))return send(res,{id:queue.find(x=>x.q===d.q).id});queue.push({id,q:d.q,memo:d.memo,speaker:d.speaker,at:Date.now(),answer:''});return send(res,{id});}
