@@ -1,5 +1,5 @@
 const http=require('http'),fs=require('fs'),path=require('path');
-let queue=[],devices={},hayatoAt=0,wakeAt=0,micOffAt=0,idAuth={},shared={speaker:'発表者',materializeOn:false,at:0},stage={text:'',at:0,slide:null,slideAt:0};
+let queue=[],devices={},hayatoAt=0,wakeAt=0,micOffAt=0,idAuth={},shared={speaker:'管理者',materializeOn:false,at:0},stage={text:'',at:0,slide:null,slideAt:0};
 const send=(res,o)=>{res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(o));};
 http.createServer((req,res)=>{
  const u=new URL(req.url,'http://x');
