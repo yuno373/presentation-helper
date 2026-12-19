@@ -50,7 +50,7 @@ async function poll(){
   if(d.text&&d.at>lastAt){lastAt=d.at;$('live').textContent=d.text;localSlide(d.text);}
   if(d.slide&&d.slideAt>lastSlideAt&&d.slideAt>=lastAt-1000){lastSlideAt=d.slideAt;renderSlide(d.slide);}
  }catch(e){}
- setTimeout(poll,400);
+ setTimeout(poll,200);
 }
 poll();
 document.addEventListener('click',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});});

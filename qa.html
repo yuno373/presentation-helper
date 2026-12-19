@@ -155,9 +155,19 @@ function speakAnswer(text){
 function cleanSpeech(t){
  if(!t)return '';
  let x=t.replace(/[、,。．.\s]+/g,' ').trim();
- x=x.replace(/(^|\s)(えーっと|えっと|えーと|ええと|えー|ええ|あのー|あの|そのー|その|じゃあ|じゃ|まあ|まぁ|うーん|うんと|なんか|ほら|ねえ|はい|うん)(?=\s|$)/g,' ');
- x=x.replace(/^(えーっと|えっと|えーと|ええと|えー|あのー|じゃあ|じゃ|まあ|うーん|なんか)+/g,'');
+ // 自己修正: 「〜じゃなくて〜」は後半を採用
+ const corr=x.split(/じゃなくて|じゃなく|っていうか|というか/);
+ if(corr.length>1&&corr[corr.length-1].trim().length>=2)x=corr[corr.length-1].trim();
+ // 言い淀み除去（拡充）
+ x=x.replace(/(^|\s)(えーっと|えっと|えーと|ええと|えー|ええ|あのー|あのね|あの|そのー|その|じゃあ|じゃ|まあ|まぁ|うーん|うんと|なんか|ほら|ねえ|はい|うん|え|あ)(?=\s|$)/g,' ');
+ x=x.replace(/^(えーっと|えっと|えーと|ええと|えー|あのー|じゃあ|じゃ|まあ|うーん|なんか|あのね)+/g,'');
  x=x.replace(/\s+/g,'').trim();
+ // 同音異義語・聞き間違い置換（理科・発表用語）
+ const dict=[[/天文システム|天然物システム|天然システム|店もシステム/g,'天網システム'],
+ [/絶滅危機種/g,'絶滅危惧種'],[/赤塩/g,'赤潮'],[/太陽校/g,'太陽光'],
+ [/バイオバス/g,'バイオマス'],[/知熱発電/g,'地熱発電'],[/具体化/g,'具現化'],
+ [/カーボンにゅーとらる|カーボンニュートラルー/g,'カーボンニュートラル']];
+ for(const [re,to] of dict)x=x.replace(re,to);
  return x;
 }
 function isPresenterPhrase(x){
@@ -209,7 +219,7 @@ function start(){
   const t=cleanedFinal;
   if(t&&!isPresenterPhrase(t)&&(speaker==='質問者'||materializeOn))postStage(t);
   if(t&&!isPresenterPhrase(t)&&speaker==='質問者')ask(t);
-  else if(cleanedInterim.length>=4&&Date.now()-lastInterim>600&&!isPresenterPhrase(cleanedInterim)){
+  else if(cleanedInterim.length>=4&&Date.now()-lastInterim>400&&!isPresenterPhrase(cleanedInterim)){
    lastInterim=Date.now(); if(speaker==='質問者'||materializeOn)postStage(cleanedInterim);
    if(speaker==='質問者')ask(cleanedInterim);}
  };
