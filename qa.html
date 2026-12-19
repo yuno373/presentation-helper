@@ -181,7 +181,7 @@ async function ask(q){
   const r=await fetch('/api/qa',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({q,memo:'',speaker})});
   const d=await r.json();
-  for(let i=0;i<240;i++){await new Promise(x=>setTimeout(x,500));
+  for(let i=0;i<240;i++){await new Promise(x=>setTimeout(x,200));
    const sd=await (await fetch('/api/qa-status/'+d.id)).json();
    if(sd.answer){const a=sd.answer.replace(/^(えーっと|えっと|えーと|じゃあ|まあ|あのー)+[、,\s]*/,'');ansEl.textContent=a;lastAnswer=a;
     if(ipadOnly){$('answerDot').className='ready';speakAnswer(a);}
@@ -209,7 +209,7 @@ function start(){
   const t=cleanedFinal;
   if(t&&!isPresenterPhrase(t)&&(speaker==='質問者'||materializeOn))postStage(t);
   if(t&&!isPresenterPhrase(t)&&speaker==='質問者')ask(t);
-  else if(cleanedInterim.length>=4&&Date.now()-lastInterim>1200&&!isPresenterPhrase(cleanedInterim)){
+  else if(cleanedInterim.length>=4&&Date.now()-lastInterim>600&&!isPresenterPhrase(cleanedInterim)){
    lastInterim=Date.now(); if(speaker==='質問者'||materializeOn)postStage(cleanedInterim);
    if(speaker==='質問者')ask(cleanedInterim);}
  };
