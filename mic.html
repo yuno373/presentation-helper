@@ -22,7 +22,7 @@ body{margin:0;background:#000;color:#fff;font-family:sans-serif;height:100dvh;di
 <div id="camWrap" style="display:none;position:fixed;inset:0;background:#000;z-index:10;flex-direction:column;align-items:center;justify-content:center;gap:18px">
 <div style="font-size:22px;font-weight:700">生徒手帳をカメラに見せてね</div>
 <video id="cam" autoplay playsinline muted style="width:min(92vw,560px);border-radius:16px"></video>
-<div id="camMsg" style="color:#aaa;font-size:16px">手帳をカメラに近づけて、そのまま待ってね</div>
+<div id="camMsg" style="color:#aaa;font-size:16px">手帳をカメラに見せてね。しっかり映ったら自動で撮るよ</div>
 <button id="camClose" style="background:none;border:0;color:#888;font-size:15px">やめる</button>
 </div>
 <video id="thanks" src="/thanks.mp4" muted playsinline loop preload="auto" style="display:none;max-width:100vw;max-height:100dvh"></video>
@@ -118,12 +118,37 @@ setInterval(async()=>{let b=null;
    mic:running,battery:b,level,type:/iPad|Tablet/i.test(navigator.userAgent)?'タブレット':'PC'})}).catch(()=>{});
 },1000);
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+
+let prevFrame=null,stableCount=0,stableTimer=null;
+function startStableWatch(){
+ prevFrame=null;stableCount=0;
+ clearInterval(stableTimer);
+ stableTimer=setInterval(()=>{
+  const v=$('cam');if(!v.videoWidth||authBusy)return;
+  const c=document.createElement('canvas');c.width=64;c.height=48;
+  const x=c.getContext('2d');x.drawImage(v,0,0,64,48);
+  const d=x.getImageData(0,0,64,48).data;
+  let bright=0,edge=0;
+  for(let i=0;i<d.length;i+=4){bright+=(d[i]+d[i+1]+d[i+2])/3;}
+  bright/=(d.length/4);
+  for(let i=0;i<d.length-256;i+=4){edge+=Math.abs(d[i]-d[i+256]);}
+  edge/=(d.length/4);
+  if(prevFrame){
+   let diff=0;for(let i=0;i<d.length;i+=16)diff+=Math.abs(d[i]-prevFrame[i]);
+   diff/=(d.length/16);
+   if(diff<6&&bright>40&&bright<240&&edge>8){stableCount++;}
+   else stableCount=0;
+   if(stableCount>=2){stableCount=0;$('camMsg').textContent='撮影したよ。手帳を離して大丈夫。ハヤトが確認中…';autoAuth();}
+  }
+  prevFrame=d;
+ },300);
+}
 let camStream=null;
 $('presenterBtn').onclick=async()=>{
  $('camWrap').style.display='flex';
- try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('cam').srcObject=camStream;$('camMsg').textContent='ハヤトが確認中…手帳を見せたまま待ってね';authTimer=setInterval(autoAuth,1500);autoAuth();}
+ try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('cam').srcObject=camStream;$('camMsg').textContent='手帳をカメラに見せてね。しっかり映ったら自動で撮るよ';startStableWatch();}
  catch(e){$('camMsg').textContent='カメラが使えないみたい';}};
-$('camClose').onclick=()=>{clearInterval(authTimer);$('camWrap').style.display='none';if(camStream)camStream.getTracks().forEach(t=>t.stop());};
+$('camClose').onclick=()=>{clearInterval(authTimer);clearInterval(stableTimer);$('camWrap').style.display='none';if(camStream)camStream.getTracks().forEach(t=>t.stop());};
 let authBusy=false,authTimer=null;
 async function autoAuth(){
  if(authBusy)return; authBusy=true;
