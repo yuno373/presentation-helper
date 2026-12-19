@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>マイク</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#000;color:#fff;font-family:sans-serif;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#dot{width:26px;height:26px;border-radius:50%;background:#555}
+#dot.on{background:#30d158;box-shadow:0 0 24px #30d158}
+#msg{font-size:28px;font-weight:700;text-align:center;padding:0 20px}
+#sub{font-size:16px;color:#aaa;text-align:center;padding:0 20px}
+#meter{width:min(70vw,420px);height:14px;background:#222;border-radius:7px;overflow:hidden}
+#bar{height:100%;width:0;background:#30d158;transition:width .1s}
+#start{font-size:24px;font-weight:700;padding:20px 48px;border-radius:999px;border:0;background:#0a84ff;color:#fff}
+</style></head><body>
+<div id="dot"></div>
+<div id="msg">マイク担当ページ</div>
+<div id="meter"><div id="bar"></div></div>
+<div id="sub">このタブレットは教室の声を拾うだけです。<br>触らないでね。</div>
+<button id="start">聞き取りを開始</button>
+<script>
+const $=id=>document.getElementById(id);
+let running=false,speaker='発表者',materializeOn=false,lastSent='',lastInterim=0,level=0;
+function cleanSpeech(t){
+ if(!t)return '';
+ let x=t.replace(/[、,。．.\s]+/g,' ').trim();
+ x=x.replace(/(^|\s)(えーっと|えっと|えーと|ええと|えー|ええ|あのー|あのね|あの|そのー|その|じゃあ|じゃ|まあ|まぁ|うーん|うんと|なんか|ほら|ねえ|はい|うん)(?=\s|$)/g,' ');
+ x=x.replace(/^(えーっと|えっと|えーと|ええと|えー|あのー|あのね|じゃあ|じゃ|まあ|うーん|なんか|ほら|ねえ)+/g,'');
+ x=x.replace(/\s+/g,'').trim();
+ x=x.replace(/天文システム|天然物システム|天然システム|店もシステム/g,'天網システム');
+ x=x.replace(/絶滅危機種/g,'絶滅危惧種').replace(/赤塩/g,'赤潮').replace(/太陽校/g,'太陽光')
+    .replace(/バイオバス/g,'バイオマス').replace(/知熱発電/g,'地熱発電').replace(/具体化/g,'具現化')
+    .replace(/マイクロプラッチック/g,'マイクロプラスチック').replace(/放射能線/g,'放射線');
+ const m=x.match(/(?:じゃなくて|っていうか|というか)(.+)$/);
+ if(m&&m[1].length>=2)x=m[1];
+ x=x.replace(/(あはは|ははは|www+|笑)/g,'');
+ x=x.replace(/(.{2,})\1+/g,'$1');
+ return x;
+}
+function isPresenterPhrase(x){
+ return /^(質問どうぞ|はい質問どうぞ|質問ありますか|何か質問|以上です|ありがとうございました|発表を終わります|次お願いします)$/.test(x);
+}
+function isNonQuestion(x){
+ return /^(へえ|なるほど|すごい|すごいね|やばい|うんうん|そうなんだ|たしかに|おお|わあ|へー|ふーん)$/.test(x);
+}
+function ask(q){
+ if(!q||q===lastSent)return; lastSent=q;
+ fetch('/api/qa',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({q,memo:'',speaker})}).catch(()=>{});
+}
+function postStage(text){
+ fetch('/api/stage',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({text})}).catch(()=>{});
+}
+async function startLevel(){
+ try{
+  const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=512;
+  ac.createMediaStreamSource(st).connect(an);
+  const buf=new Float32Array(an.fftSize);
+  setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;
+   const rms=Math.sqrt(s/buf.length);
+   level=Math.min(100,Math.round(Math.sqrt(rms)*220));
+   $('bar').style.width=level+'%';},50);
+ }catch(e){}
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec;
+function start(){
+ if(!SR){$('msg').textContent='このブラウザは音声認識に対応してない';return;}
+ if(running)return; running=true; startLevel();
+ $('dot').className='on'; $('msg').textContent='聞き取り中';
+ $('start').style.display='none';
+ rec=new SR(); rec.lang='ja-JP'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=3;
+ rec.onresult=e=>{
+  let interim='',final='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const t=e.results[i][0].transcript;
+   if(e.results[i].isFinal)final+=t; else interim+=t;}
+  const cf=cleanSpeech(final),ci=cleanSpeech(interim);
+  if(cf&&!isPresenterPhrase(cf)&&!isNonQuestion(cf)&&(speaker==='質問者'||materializeOn))postStage(cf);
+  if(cf&&!isPresenterPhrase(cf)&&!isNonQuestion(cf)&&speaker==='質問者')ask(cf);
+  else if(ci.length>=4&&Date.now()-lastInterim>400&&!isPresenterPhrase(ci)&&!isNonQuestion(ci)){
+   lastInterim=Date.now();
+   if(speaker==='質問者'||materializeOn)postStage(ci);
+   if(speaker==='質問者')ask(ci);}
+ };
+ rec.onerror=e=>{};
+ rec.onend=()=>{if(running)setTimeout(()=>{try{rec.start()}catch(e){}},200);};
+ try{rec.start();}catch(e){}
+ if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
+}
+$('start').onclick=start;
+setInterval(async()=>{try{
+ const d=await (await fetch('/api/state')).json();
+ if(d.speaker&&d.speaker!==speaker){speaker=d.speaker;lastSent='';
+  if(rec&&running){try{rec.stop();}catch(e){}}}
+ if(typeof d.materializeOn==='boolean')materializeOn=d.materializeOn;
+}catch(e){}},1000);
+setInterval(async()=>{let b=null;
+ try{const bat=await navigator.getBattery();b=Math.round(bat.level*100);}catch(e){}
+ fetch('/api/heartbeat',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({id:localStorage.did||(localStorage.did=Math.random().toString(36).slice(2,8)),
+   mic:running,battery:b,level,type:/iPad|Tablet/i.test(navigator.userAgent)?'タブレット':'PC'})}).catch(()=>{});
+},1000);
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script></body></html>

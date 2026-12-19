@@ -11,6 +11,7 @@ http.createServer((req,res)=>{
  if(u.pathname==='/avatar.mp4'){res.writeHead(200,{'Content-Type':'video/mp4'});return res.end(fs.readFileSync(path.join(__dirname,'avatar.mp4')));}
  if(u.pathname==='/admin'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'admin.html')));}
  if(u.pathname==='/admin-panel'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'admin-panel.html')));}
+ if(u.pathname==='/mic'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'mic.html')));}
  if(u.pathname==='/stage'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'stage.html')));}
  let b='';req.on('data',c=>b+=c);req.on('end',()=>{
   let d={};try{d=JSON.parse(b||'{}')}catch(e){}
