@@ -86,7 +86,7 @@ document.documentElement.style.visibility='hidden';(async()=>{try{
  let ok=false;
  if(t){const r=await (await fetch('/api/id-auth-verify?token='+encodeURIComponent(t))).json();ok=!!r.ok;}
  if(ok){document.documentElement.style.visibility='';sessionStorage.authToken=t;if(q.get('auth'))history.replaceState(null,'','/qa');return;}
- document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">生徒手帳認証が必要です。マイクページに戻ります…</div><div id="thanksFallback" style="display:none;position:fixed;inset:0;background:#000;z-index:9998;flex-direction:column;align-items:center;justify-content:center;gap:20px"><img src="/avatar.webp" style="width:min(50vw,300px)"><div style="font-size:32px;font-weight:800;color:#fff;text-align:center">協力ありがとうございました</div><div style="font-size:20px;color:#ccc">もう閉じて大丈夫です</div></div><video id="thanksVideo" src="/thanks.mp4" muted playsinline loop preload="auto" style="display:none;position:fixed;inset:0;width:100vw;height:100dvh;object-fit:contain;background:#000;z-index:9999"></video></body>';
+ document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">生徒手帳認証が必要です。マイクページに戻ります…</div><div id="thanksFallback" style="display:none;position:fixed;inset:0;background:#000;z-index:9998;flex-direction:column;align-items:center;justify-content:center;gap:20px"><img src="/avatar.webp" style="width:min(50vw,300px)"><div style="font-size:32px;font-weight:800;color:#fff;text-align:center">協力ありがとう</div><div style="font-size:20px;color:#ccc">もう閉じていいよ</div></div></body>';
  setTimeout(()=>location.replace('/mic'),800);
 }catch(e){location.replace('/mic');}})();
 </script><style id="tablet-fix">
@@ -272,8 +272,7 @@ setInterval(async()=>{try{const d=await (await fetch('/api/qa-latest')).json();
 setInterval(async()=>{try{const r=await fetch('/api/state');const d=await r.json();if(d.speaker&&d.speaker!==speaker){speaker=d.speaker;$('speaker').textContent='今話してる人: '+speaker;heardEl.textContent='';lastSent='';pending='';if(rec&&running){try{rec.stop();}catch(e){}}}if(typeof d.materializeOn==='boolean')materializeOn=d.materializeOn;
  if(window.__micOffSeen===undefined)window.__micOffSeen=d.micOffAt||0;
  else if(d.micOffAt&&d.micOffAt>window.__micOffSeen){window.__micOffSeen=d.micOffAt;
-  const v=document.getElementById('thanksVideo');document.getElementById('thanksFallback').style.display='flex';v.style.display='block';v.muted=true;v.currentTime=0;
-  const tp=()=>v.play().catch(()=>setTimeout(tp,500));tp();}
+  document.getElementById('thanksFallback').style.display='flex';}
  }catch(e){}},500);
 function toggleSpeaker(){speaker=speaker==='管理者'?'質問者':'管理者';syncState();
  heardEl.textContent='';lastSent='';pending='';
@@ -386,4 +385,4 @@ poll();
 async function startLevel(){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize);setInterval(()=>{an.getFloatTimeDomainData(buf);let sum=0;for(const v of buf)sum+=v*v;const rms=Math.sqrt(sum/buf.length);window.__level=Math.min(100,Math.round(Math.sqrt(rms)*220));},50);}catch(e){}}
 setInterval(async()=>{let b=null;try{const bat=await navigator.getBattery();b=Math.round(bat.level*100);}catch(e){}fetch("/api/heartbeat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:localStorage.did||(localStorage.did=Math.random().toString(36).slice(2,8)),mic:running,battery:b,level:window.__level||0,type:/iPad|Tablet/i.test(navigator.userAgent)?'タブレット':'PC'})}).catch(()=>{});},1000);
 </script>
-<div id="thanksFallback" style="display:none;position:fixed;inset:0;background:#000;z-index:9998;flex-direction:column;align-items:center;justify-content:center;gap:20px"><img src="/avatar.webp" style="width:min(50vw,300px)"><div style="font-size:32px;font-weight:800;color:#fff;text-align:center">協力ありがとうございました</div><div style="font-size:20px;color:#ccc">もう閉じて大丈夫です</div></div><video id="thanksVideo" src="/thanks.mp4" muted playsinline loop preload="auto" style="display:none;position:fixed;inset:0;width:100vw;height:100dvh;object-fit:contain;background:#000;z-index:9999"></video></body></html>
+<div id="thanksFallback" style="display:none;position:fixed;inset:0;background:#000;z-index:9998;flex-direction:column;align-items:center;justify-content:center;gap:20px"><img src="/avatar.webp" style="width:min(50vw,300px)"><div style="font-size:32px;font-weight:800;color:#fff;text-align:center">協力ありがとう</div><div style="font-size:20px;color:#ccc">もう閉じていいよ</div></div></body></html>
