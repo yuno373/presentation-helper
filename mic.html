@@ -151,9 +151,9 @@ function startStableWatch(){
   if(prevFrame){
    let diff=0;for(let i=0;i<d.length;i+=16)diff+=Math.abs(d[i]-prevFrame[i]);
    diff/=(d.length/16);
-   if(diff<6&&bright>40&&bright<240&&edge>8){stableCount++;}
+   if(diff<14&&bright>30&&bright<250&&edge>4){stableCount++;}
    else stableCount=0;
-   if(stableCount>=2){stableCount=0;$('camMsg').textContent='撮影したよ。手帳を離して大丈夫。ハヤトが確認中…';autoAuth();}
+   if(stableCount>=1){stableCount=0;$('camMsg').textContent='撮影したよ。手帳を離して大丈夫。ハヤトが確認中…';autoAuth();}
   }
   prevFrame=d;
  },300);
