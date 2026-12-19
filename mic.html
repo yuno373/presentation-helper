@@ -179,7 +179,7 @@ async function autoAuth(){
     await new Promise(res=>setTimeout(res,300));
     const st=await (await fetch('/api/id-auth-status/'+r.id)).json();
     if(st.status==='ok'){localStorage.removeItem('micOnly');location.replace('/qa?auth='+st.token);return;}
-    if(st.status==='ng')break;
+    if(st.status==='ng'){$('camMsg').textContent='一致しなかったよ。画面に戻るね';setTimeout(()=>{clearInterval(stableTimer);$('camWrap').style.display='none';if(camStream)camStream.getTracks().forEach(t=>t.stop());},800);break;}
    }
   }catch(e){}
  }
