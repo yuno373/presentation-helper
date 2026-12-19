@@ -18,7 +18,22 @@
 #live{position:fixed;bottom:2vh;left:8vw;right:8vw;color:#556;font-size:2vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style><script>
 try{if(new URLSearchParams(location.search).get('unlock')==='VIVANT'){localStorage.removeItem('micOnly');sessionStorage.unlocked='1';}if(localStorage.micOnly==='1'&&!sessionStorage.unlocked){document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">マイク担当ページに戻ります…</div></body>';setTimeout(()=>location.replace('/mic'),800);}}catch(e){}
-</script></head><body><div id="wrap">
+</script><style id="tablet-fix">
+*{box-sizing:border-box}
+html,body{max-width:100vw;overflow-x:hidden}
+img,video{max-width:100%;height:auto}
+button{min-height:44px;touch-action:manipulation}
+@media(max-width:1100px){
+ body{font-size:15px}
+ .grid,.panels,.layout,.wrap,.container{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;width:100%!important;max-width:100vw!important;padding:10px!important}
+ .panel,.card{min-width:0!important;width:auto!important}
+}
+@media(max-width:700px){
+ .grid,.panels,.layout,.wrap,.container{grid-template-columns:1fr!important}
+ h1{font-size:22px!important}
+ button{width:100%;margin:4px 0}
+}
+</style></head><body><div id="wrap">
 <div id="kicker">PRESENTATION</div><div id="title">発表をはじめよう</div>
 <div style="display:flex;gap:4vw;align-items:flex-start"><div style="flex:1"><div id="bullets"></div></div><div id="side" style="width:34vw"></div></div><img id="slideimg" style="width:auto;height:auto;max-width:100%;max-height:52vh;object-fit:contain;border-radius:16px;margin-top:2vh;display:none;background:#fff"><div id="chart"></div><div id="boxes"></div>
 </div><div id="live"></div>

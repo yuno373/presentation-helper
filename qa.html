@@ -89,7 +89,22 @@ document.documentElement.style.visibility='hidden';(async()=>{try{
  document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">生徒手帳認証が必要です。マイクページに戻ります…</div><div id="thanksFallback" style="display:none;position:fixed;inset:0;background:#000;z-index:9998;flex-direction:column;align-items:center;justify-content:center;gap:20px"><img src="/avatar.webp" style="width:min(50vw,300px)"><div style="font-size:32px;font-weight:800;color:#fff;text-align:center">協力ありがとうございました</div><div style="font-size:20px;color:#ccc">もう閉じて大丈夫です</div></div><video id="thanksVideo" src="/thanks.mp4" muted playsinline loop preload="auto" style="display:none;position:fixed;inset:0;width:100vw;height:100dvh;object-fit:contain;background:#000;z-index:9999"></video></body>';
  setTimeout(()=>location.replace('/mic'),800);
 }catch(e){location.replace('/mic');}})();
-</script></head>
+</script><style id="tablet-fix">
+*{box-sizing:border-box}
+html,body{max-width:100vw;overflow-x:hidden}
+img,video{max-width:100%;height:auto}
+button{min-height:44px;touch-action:manipulation}
+@media(max-width:1100px){
+ body{font-size:15px}
+ .grid,.panels,.layout,.wrap,.container{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;width:100%!important;max-width:100vw!important;padding:10px!important}
+ .panel,.card{min-width:0!important;width:auto!important}
+}
+@media(max-width:700px){
+ .grid,.panels,.layout,.wrap,.container{grid-template-columns:1fr!important}
+ h1{font-size:22px!important}
+ button{width:100%;margin:4px 0}
+}
+</style></head>
 <body>
 
 <div id="presenter">
