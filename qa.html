@@ -220,8 +220,10 @@ function start(){
 }
 $('start').onclick=start;
 function syncState(){fetch('/api/state-set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({speaker,materializeOn})}).catch(()=>{});}
-setInterval(async()=>{try{const r=await fetch('/api/state');const d=await r.json();if(d.speaker&&d.speaker!==speaker){speaker=d.speaker;$('speaker').textContent='今話してる人: '+speaker;}if(typeof d.materializeOn==='boolean')materializeOn=d.materializeOn;}catch(e){}},1000);
+setInterval(async()=>{try{const r=await fetch('/api/state');const d=await r.json();if(d.speaker&&d.speaker!==speaker){speaker=d.speaker;$('speaker').textContent='今話してる人: '+speaker;heardEl.textContent='';lastSent='';pending='';if(rec&&running){try{rec.stop();}catch(e){}}}if(typeof d.materializeOn==='boolean')materializeOn=d.materializeOn;}catch(e){}},1000);
 function toggleSpeaker(){speaker=speaker==='発表者'?'質問者':'発表者';syncState();
+ heardEl.textContent='';lastSent='';pending='';
+ if(rec&&running){try{rec.stop();}catch(e){}}
  $('speaker').textContent='今話してる人: '+speaker;
  if(ipadOnly)speakAnswer(speaker==='質問者'?'質問者モード':'発表者モード');}
 $('speaker').onclick=toggleSpeaker;
