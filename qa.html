@@ -160,15 +160,26 @@ function cleanSpeech(t){
  if(corr.length>1&&corr[corr.length-1].trim().length>=2)x=corr[corr.length-1].trim();
  // 言い淀み除去（拡充）
  x=x.replace(/(^|\s)(えーっと|えっと|えーと|ええと|えー|ええ|あのー|あのね|あの|そのー|その|じゃあ|じゃ|まあ|まぁ|うーん|うんと|なんか|ほら|ねえ|はい|うん|え|あ)(?=\s|$)/g,' ');
- x=x.replace(/^(えーっと|えっと|えーと|ええと|えー|あのー|じゃあ|じゃ|まあ|うーん|なんか|あのね)+/g,'');
+ x=x.replace(/^(えーっと|えっと|えーと|ええと|えー|あのー|じゃあ|じゃ|まあ|うーん|なんか|あのね|ほら|ねえ)+/g,'');
  x=x.replace(/\s+/g,'').trim();
  // 同音異義語・聞き間違い置換（理科・発表用語）
  const dict=[[/天文システム|天然物システム|天然システム|店もシステム/g,'天網システム'],
  [/絶滅危機種/g,'絶滅危惧種'],[/赤塩/g,'赤潮'],[/太陽校/g,'太陽光'],
  [/バイオバス/g,'バイオマス'],[/知熱発電/g,'地熱発電'],[/具体化/g,'具現化'],
- [/カーボンにゅーとらる|カーボンニュートラルー/g,'カーボンニュートラル']];
+ [/カーボンにゅーとらる|カーボンニュートラルー/g,'カーボンニュートラル'],
+ [/マイクロプラスチックー|マイクロプラッチック/g,'マイクロプラスチック'],
+ [/温室効果ガスー/g,'温室効果ガス'],[/持続可能ー/g,'持続可能'],
+ [/再生可能エネルギーー/g,'再生可能エネルギー'],[/放射能線/g,'放射線']];
  for(const [re,to] of dict)x=x.replace(re,to);
+ // 笑い・ざわつき断片を除去
+ x=x.replace(/あはは+|ははは+|www+|笑+/g,'');
+ // 同じ語の繰り返しを1つに（例: 放射線放射線→放射線）
+ x=x.replace(/(.{2,8})\1+/g,'$1');
  return x;
+}
+function isNonQuestion(x){
+ // 相づち・感嘆だけは質問ではない
+ return /^(へえ|なるほど|すごい|すげー|やばい|やば|うんうん|そうなんだ|そうなんだね|マジか|ガチか|おお|わあ|ふーん|ほんと|本当|いいね|すごいね)$/.test(x);
 }
 function isPresenterPhrase(x){
  return /^(質問どうぞ|はい質問どうぞ|質問ありますか|何か質問|以上です|ありがとうございました|発表を終わります|次お願いします)$/.test(x);
@@ -218,8 +229,8 @@ function start(){
   heardEl.textContent=cleanedFinal||cleanedInterim;
   const t=cleanedFinal;
   if(t&&!isPresenterPhrase(t)&&(speaker==='質問者'||materializeOn))postStage(t);
-  if(t&&!isPresenterPhrase(t)&&speaker==='質問者')ask(t);
-  else if(cleanedInterim.length>=4&&Date.now()-lastInterim>400&&!isPresenterPhrase(cleanedInterim)){
+  if(t&&!isPresenterPhrase(t)&&!isNonQuestion(t)&&speaker==='質問者')ask(t);
+  else if(cleanedInterim.length>=4&&Date.now()-lastInterim>400&&!isPresenterPhrase(cleanedInterim)&&!isNonQuestion(cleanedInterim)){
    lastInterim=Date.now(); if(speaker==='質問者'||materializeOn)postStage(cleanedInterim);
    if(speaker==='質問者')ask(cleanedInterim);}
  };
