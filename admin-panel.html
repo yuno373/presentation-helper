@@ -1,4 +1,6 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+try{if(localStorage.micOnly==='1'&&!sessionStorage.unlocked){document.documentElement.innerHTML='<body style="background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0"><div style="text-align:center;font-size:24px;font-weight:700">マイク担当ページに戻ります…</div></body>';setTimeout(()=>location.replace('/mic'),800);}}catch(e){}
+</script><!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>管理</title>
 <style>
 body{margin:0;min-height:100vh;background:#000 url(/bg.png) center/cover no-repeat fixed;color:#e0f2fe;font-family:sans-serif}
@@ -27,7 +29,7 @@ function setMode(speaker){fetch('/api/state-set',{method:'POST',headers:{'Conten
 async function load(){
  const d=await(await fetch('/api/devices')).json();
  count.textContent=d.devices.length+'台';
- hayato.textContent=d.hayato?'オンライン':'オフライン';wakeBtn.style.display=d.hayato?'none':'block';avatarVideo.style.display=d.hayato?'block':'none';avatarImg.style.display='none';if(d.hayato&&avatarVideo.paused)avatarVideo.play().catch(()=>{avatarVideo.style.display='none';avatarImg.style.display='block'});
+ hayato.textContent=d.hayato?'オンライン':'オフライン';wakeBtn.style.display=d.hayato?'none':'block';avatarVideo.style.display='none';avatarImg.style.display=d.hayato?'block':'none';
  detailTitle.textContent='マイク・バッテリー・音量（'+d.devices.length+'台）';
  detail.innerHTML=d.devices.map((x,i)=>(x.type||'端末')+(i+1)+': '+x.id+'<br>マイク: '+(x.mic?'使用中':'停止')+'　バッテリー: '+(x.battery??'不明')+'%<br>音量: '+(x.level||0)+'%<meter min="0" max="100" value="'+(x.level||0)+'"></meter>').join('<hr>')||'端末なし';
  const a=await(await fetch('/api/state')).json();

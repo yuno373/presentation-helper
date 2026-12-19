@@ -16,11 +16,11 @@ body{margin:0;background:#000;color:#fff;font-family:sans-serif;height:100dvh;di
 <div id="dot"></div>
 <div id="msg">マイク担当ページ</div>
 <div id="meter"><div id="bar"></div></div>
-<div id="sub">このタブレットは教室の声を拾うだけです。<br>触らないでね。</div>
+<div id="sub">このタブレットは教室の声を拾うだけです。<br>発表が終わっても閉じないでね。触らないでね。</div>
 <button id="start">聞き取りを開始</button>
 <video id="thanks" src="/thanks.mp4" muted playsinline loop style="display:none;max-width:100vw;max-height:100dvh"></video>
 <script>
-const $=id=>document.getElementById(id);window.__loadedAt=Date.now();
+const $=id=>document.getElementById(id);window.__loadedAt=Date.now();try{localStorage.micOnly='1';}catch(e){}
 let running=false,micOffSeen=0,speaker='発表者',materializeOn=false,lastSent='',lastInterim=0,level=0;
 function cleanSpeech(t){
  if(!t)return '';
