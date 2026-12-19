@@ -150,6 +150,20 @@ function speakAnswer(text){
  if(v)u.voice=v;
  
 }
+
+/* 言い淀み・話し言葉を除去し、発表者の進行の言葉は質問扱いしない */
+function cleanSpeech(t){
+ if(!t)return '';
+ let x=t.replace(/[、,。．.\s]+/g,' ').trim();
+ x=x.replace(/(^|\s)(えーっと|えっと|えーと|ええと|えー|ええ|あのー|あの|そのー|その|じゃあ|じゃ|まあ|まぁ|うーん|うんと|なんか|ほら|ねえ|はい|うん)(?=\s|$)/g,' ');
+ x=x.replace(/^(えーっと|えっと|えーと|ええと|えー|あのー|じゃあ|じゃ|まあ|うーん|なんか)+/g,'');
+ x=x.replace(/\s+/g,'').trim();
+ return x;
+}
+function isPresenterPhrase(x){
+ return /^(質問どうぞ|はい質問どうぞ|質問ありますか|何か質問|以上です|ありがとうございました|発表を終わります|次お願いします)$/.test(x);
+}
+
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
 /* タイマー（Keynoteの発表者画面みたいに） */
@@ -169,8 +183,8 @@ async function ask(q){
   const d=await r.json();
   for(let i=0;i<240;i++){await new Promise(x=>setTimeout(x,500));
    const sd=await (await fetch('/api/qa-status/'+d.id)).json();
-   if(sd.answer){ansEl.textContent=sd.answer;lastAnswer=sd.answer;
-    if(ipadOnly){$('answerDot').className='ready';speakAnswer(sd.answer);}
+   if(sd.answer){const a=sd.answer.replace(/^(えーっと|えっと|えーと|じゃあ|まあ|あのー)+[、,\s]*/,'');ansEl.textContent=a;lastAnswer=a;
+    if(ipadOnly){$('answerDot').className='ready';speakAnswer(a);}
     break;}}
   statusEl.textContent='聞き取り中（止まらないよ）';
  }catch(e){statusEl.textContent='通信エラー。聞き取りは続けてるよ';}
@@ -190,13 +204,14 @@ function start(){
   for(let i=e.resultIndex;i<e.results.length;i++){
    const t=e.results[i][0].transcript;
    if(e.results[i].isFinal)final+=t; else interim+=t;}
-  heardEl.textContent=final||interim;
-  const t=(final||'').trim();
-  if(t&&(speaker==='質問者'||materializeOn))postStage(t);
-  if(t&&speaker==='質問者')ask(t);
-  else if(interim.trim().length>=4&&Date.now()-lastInterim>1200){
-   lastInterim=Date.now(); if(speaker==='質問者'||materializeOn)postStage(interim.trim());
-   if(speaker==='質問者')ask(interim.trim());}
+  const cleanedFinal=cleanSpeech(final), cleanedInterim=cleanSpeech(interim);
+  heardEl.textContent=cleanedFinal||cleanedInterim;
+  const t=cleanedFinal;
+  if(t&&!isPresenterPhrase(t)&&(speaker==='質問者'||materializeOn))postStage(t);
+  if(t&&!isPresenterPhrase(t)&&speaker==='質問者')ask(t);
+  else if(cleanedInterim.length>=4&&Date.now()-lastInterim>1200&&!isPresenterPhrase(cleanedInterim)){
+   lastInterim=Date.now(); if(speaker==='質問者'||materializeOn)postStage(cleanedInterim);
+   if(speaker==='質問者')ask(cleanedInterim);}
  };
  rec.onerror=e=>{if(e.error==='aborted'||e.error==='no-speech')return;};
  rec.onend=()=>{if(running)setTimeout(()=>{try{rec.start()}catch(e){}},200);};
