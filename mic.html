@@ -18,6 +18,13 @@ body{margin:0;background:#000;color:#fff;font-family:sans-serif;height:100dvh;di
 <div id="meter"><div id="bar"></div></div>
 <div id="sub">このタブレットは教室の声を拾うだけです。<br>発表が終わっても閉じないでね。触らないでね。</div>
 <button id="start">聞き取りを開始</button>
+<button id="presenterBtn" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:none;border:0;color:#666;font-size:15px;padding:12px 20px">発表モード</button>
+<div id="camWrap" style="display:none;position:fixed;inset:0;background:#000;z-index:10;flex-direction:column;align-items:center;justify-content:center;gap:18px">
+<div style="font-size:22px;font-weight:700">生徒手帳をカメラに見せてね</div>
+<video id="cam" autoplay playsinline muted style="width:min(92vw,560px);border-radius:16px"></video>
+<div id="camMsg" style="color:#aaa;font-size:16px">手帳をカメラに近づけて、そのまま待ってね</div>
+<button id="camClose" style="background:none;border:0;color:#888;font-size:15px">やめる</button>
+</div>
 <video id="thanks" src="/thanks.mp4" muted playsinline loop style="display:none;max-width:100vw;max-height:100dvh"></video>
 <script>
 const $=id=>document.getElementById(id);window.__loadedAt=Date.now();try{localStorage.micOnly='1';}catch(e){}
@@ -110,5 +117,32 @@ setInterval(async()=>{let b=null;
    mic:running,battery:b,level,type:/iPad|Tablet/i.test(navigator.userAgent)?'タブレット':'PC'})}).catch(()=>{});
 },1000);
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+let camStream=null;
+$('presenterBtn').onclick=async()=>{
+ $('camWrap').style.display='flex';
+ try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('cam').srcObject=camStream;$('camMsg').textContent='ハヤトが確認中…手帳を見せたまま待ってね';authTimer=setInterval(autoAuth,1500);autoAuth();}
+ catch(e){$('camMsg').textContent='カメラが使えないみたい';}};
+$('camClose').onclick=()=>{clearInterval(authTimer);$('camWrap').style.display='none';if(camStream)camStream.getTracks().forEach(t=>t.stop());};
+let authBusy=false,authTimer=null;
+async function autoAuth(){
+ if(authBusy)return; authBusy=true;
+ const v=$('cam');
+ if(v.videoWidth){
+  const c=document.createElement('canvas');
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);
+  const img=c.toDataURL('image/jpeg',0.85).split(',')[1];
+  try{
+   const r=await (await fetch('/api/id-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({img})})).json();
+   for(let i=0;i<20;i++){
+    await new Promise(res=>setTimeout(res,1000));
+    const st=await (await fetch('/api/id-auth-status/'+r.id)).json();
+    if(st.status==='ok'){localStorage.removeItem('micOnly');location.replace('/qa?unlock=VIVANT');return;}
+    if(st.status==='ng')break;
+   }
+  }catch(e){}
+ }
+ authBusy=false;
+}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script></body></html>

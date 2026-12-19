@@ -1,5 +1,5 @@
 const http=require('http'),fs=require('fs'),path=require('path');
-let queue=[],devices={},hayatoAt=0,wakeAt=0,micOffAt=0,shared={speaker:'発表者',materializeOn:false,at:0},stage={text:'',at:0,slide:null,slideAt:0};
+let queue=[],devices={},hayatoAt=0,wakeAt=0,micOffAt=0,idAuth={},shared={speaker:'発表者',materializeOn:false,at:0},stage={text:'',at:0,slide:null,slideAt:0};
 const send=(res,o)=>{res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(o));};
 http.createServer((req,res)=>{
  const u=new URL(req.url,'http://x');
@@ -25,6 +25,11 @@ http.createServer((req,res)=>{
   if(u.pathname==='/api/wake'){wakeAt=Date.now();return send(res,{ok:true});}
   if(u.pathname.startsWith('/api/qa-answer/')){const q=queue.find(x=>x.id===u.pathname.split('/').pop());if(q)q.answer=d.answer;return send(res,{ok:true});}
   if(u.pathname==='/api/stage'){stage.text=d.text||'';stage.at=Date.now();return send(res,{});}
+  if(u.pathname==='/api/id-auth'){const id=Math.random().toString(36).slice(2,10);idAuth[id]={img:d.img||'',status:'pending',at:Date.now()};return send(res,{id});}
+  if(u.pathname.startsWith('/api/id-auth-status/')){const a=idAuth[u.pathname.split('/').pop()];return send(res,{status:a?a.status:'none'});}
+  if(u.pathname==='/api/id-auth-list'){if(u.searchParams.get('key')!=='1031')return send(res,{});return send(res,Object.keys(idAuth).filter(k=>idAuth[k].status==='pending').map(k=>({id:k,at:idAuth[k].at})));}
+  if(u.pathname.startsWith('/api/id-auth-img/')){if(u.searchParams.get('key')!=='1031'){res.writeHead(403);return res.end();}const a=idAuth[u.pathname.split('/').pop()];if(!a){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':'image/jpeg'});return res.end(Buffer.from(a.img,'base64'));}
+  if(u.pathname.startsWith('/api/id-auth-decide/')){if(u.searchParams.get('key')!=='1031')return send(res,{});const a=idAuth[u.pathname.split('/').pop()];if(a){a.status=u.searchParams.get('ok')==='1'?'ok':'ng';a.img='';}return send(res,{ok:true});}
   if(u.pathname==='/api/state')return send(res,Object.assign({},shared,{micOffAt}));
   if(u.pathname==='/api/state-set'){shared={speaker:d.speaker,materializeOn:!!d.materializeOn,at:Date.now()};return send(res,{});}
   if(u.pathname==='/api/stage-latest')return send(res,stage);
